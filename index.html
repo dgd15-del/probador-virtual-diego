@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#eeeae1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<title>Probador virtual · versión independiente 0.1</title>
+<title>Probador virtual · versión independiente 0.3</title>
 <style>
 :root{--bg:#eeeae1;--panel:#fffdf8;--ink:#252522;--muted:#77766f;--blue:#287b9b;--blue2:#dcecf1;--line:#ded9cf;--red:#a9443c;--shadow:0 10px 28px #342d2012}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
@@ -80,14 +80,14 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 </section>
 <div id="modal" hidden></div>
 </main>
-<footer>Versión 0.2 · Almacenamiento local del navegador · Exporta copias de seguridad regularmente.</footer>
+<footer>Versión 0.3 · Almacenamiento local del navegador · Exporta copias de seguridad regularmente.</footer>
 <script>
 const INITIAL = {"artefacto":"Probador virtual","exportadoEl":null,"modeloBase":{"mimeType":"image/webp","dataBase64":""},"prendas":[],"outfits":[],"pruebas":[]};
 const $=s=>document.querySelector(s);
 let db=load();
 let selected=new Set();
-function load(){try{const x=localStorage.getItem('pv_diego_v02');return x?JSON.parse(x):structuredClone(INITIAL)}catch(e){return structuredClone(INITIAL)}}
-function persist(){localStorage.setItem('pv_diego_v02',JSON.stringify(db));$('#saveState').textContent='Guardado local ✓'}
+function load(){try{const x=localStorage.getItem('pv_diego_v03');return x?JSON.parse(x):structuredClone(INITIAL)}catch(e){return structuredClone(INITIAL)}}
+function persist(){localStorage.setItem('pv_diego_v03',JSON.stringify(db));$('#saveState').textContent='Guardado local ✓'}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function dataUrl(o){if(!o?.dataBase64)return '';let b=o.dataBase64.trim();if(b.startsWith('data:'))return b;return `data:${(o.mimeType||'image/webp').split(',')[0]};base64,${b}`}
 function catName(c){return ({superior:'Parte superior',inferior:'Parte inferior',abrigo:'Abrigo / chaqueta',calzado:'Calzado',accesorio:'Accesorio',conjunto:'Conjunto'})[c]||c||'Sin categoría'}
