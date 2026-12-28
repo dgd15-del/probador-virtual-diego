@@ -1,4 +1,4 @@
-# Probador virtual — PWA pública 0.3
+# Probador virtual — PWA pública 0.4
 
 Paquete público preparado para GitHub Pages.
 

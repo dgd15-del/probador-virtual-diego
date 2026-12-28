@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#eeeae1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<title>Probador virtual · versión independiente 0.3</title>
+<title>Probador virtual · versión independiente 0.4</title>
 <style>
 :root{--bg:#eeeae1;--panel:#fffdf8;--ink:#252522;--muted:#77766f;--blue:#287b9b;--blue2:#dcecf1;--line:#ded9cf;--red:#a9443c;--shadow:0 10px 28px #342d2012}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
@@ -41,7 +41,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 </style>
 </head>
 <body>
-<header><div class="brand">Probador virtual <small>versión independiente · 0.1</small></div><div class="row" style="gap:8px"><button id="installApp" hidden style="padding:7px 11px;font-size:12px">＋ Instalar</button><div class="small" id="saveState">Datos locales</div></div></header>
+<header><div class="brand">Probador virtual <small>versión independiente · 0.4</small></div><div class="row" style="gap:8px"><button id="installApp" hidden style="padding:7px 11px;font-size:12px">＋ Instalar</button><div class="small" id="saveState">Datos locales</div></div></header>
 <nav>
 <button class="tab active" data-page="inicio">Inicio</button><button class="tab" data-page="coleccion">Colección</button><button class="tab" data-page="probador">Probador</button><button class="tab" data-page="outfits">Outfits</button><button class="tab" data-page="pruebas">Pruebas</button>
 </nav>
@@ -49,7 +49,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 <section class="page active" id="inicio">
 <h1>Tu estudio de imagen</h1><p class="sub">Una base independiente para organizar prendas, conjuntos y pruebas.</p>
 <div class="grid" id="stats"></div>
-<div class="card" style="margin-top:14px"><h2 style="margin-top:0">Modelo personal</h2><img id="baseModel" class="model" alt="Modelo base"><p class="small">Imagen recuperada de la exportación original. Puedes cambiarla desde el apartado de configuración de datos.</p></div>
+<div class="card" style="margin-top:14px"><h2 style="margin-top:0">Modelo personal</h2><div id="baseModelPlaceholder" class="empty">Todavía no has añadido una fotografía de modelo.</div><img id="baseModel" class="model" alt="Modelo personal" hidden><p class="small">Imagen recuperada de la exportación original. Puedes cambiarla desde el apartado de configuración de datos.</p></div>
 <div class="notice" style="margin-top:14px"><b>Estado técnico:</b> la interfaz y la gestión de datos funcionan localmente. El motor de generación de imágenes todavía no está conectado: falta identificar el servicio que utiliza Muse.</div>
 </section>
 <section class="page" id="coleccion">
@@ -60,7 +60,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 <section class="page" id="probador">
 <h1>Probador</h1><p class="sub">Prepara una combinación y conserva su configuración.</p>
 <div class="grid">
-<div class="card"><h2 style="margin-top:0">Modelo</h2><img id="tryModel" class="model" alt="Modelo base"></div>
+<div class="card"><h2 style="margin-top:0">Modelo</h2><div id="tryModelPlaceholder" class="empty">Añade una fotografía de modelo para verla aquí.</div><img id="tryModel" class="model" alt="Modelo personal" hidden></div>
 <div class="card"><h2 style="margin-top:0">Configuración</h2>
 <label>Nombre de la prueba</label><input id="tryTitle" placeholder="Ej. Look informal oscuro">
 <label>Corte de pelo</label><input id="hair" placeholder="Como ahora">
@@ -93,7 +93,7 @@ function dataUrl(o){if(!o?.dataBase64)return '';let b=o.dataBase64.trim();if(b.s
 function catName(c){return ({superior:'Parte superior',inferior:'Parte inferior',abrigo:'Abrigo / chaqueta',calzado:'Calzado',accesorio:'Accesorio',conjunto:'Conjunto'})[c]||c||'Sin categoría'}
 function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.page===name));if(name==='coleccion')renderItems();if(name==='probador')renderTryItems()}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>page(b.dataset.page));
-function renderHome(){let img=dataUrl(db.modeloBase);$('#baseModel').src=img;$('#tryModel').src=img;$('#stats').innerHTML=[['Prendas',db.prendas.length],['Outfits',db.outfits.length],['Pruebas',db.pruebas.length],['Modelo base',img?'Disponible':'No disponible']].map(([a,b])=>`<div class="card"><div class="stat">${esc(b)}</div><div class="muted">${a}</div></div>`).join('')}
+function renderHome(){let img=dataUrl(db.modeloBase);$('#baseModel').hidden=!img;$('#tryModel').hidden=!img;$('#baseModelPlaceholder').hidden=!!img;$('#tryModelPlaceholder').hidden=!!img;if(img){$('#baseModel').src=img;$('#tryModel').src=img}else{$('#baseModel').removeAttribute('src');$('#tryModel').removeAttribute('src')}$('#stats').innerHTML=[['Prendas',db.prendas.length],['Outfits',db.outfits.length],['Pruebas',db.pruebas.length],['Modelo base',img?'Disponible':'No disponible']].map(([a,b])=>`<div class="card"><div class="stat">${esc(b)}</div><div class="muted">${a}</div></div>`).join('')}
 function renderItems(){let q=$('#search').value.toLowerCase(),c=$('#filterCat').value,o=$('#filterOrigin').value;let arr=db.prendas.filter(p=>(!q||(p.nombre+' '+p.color+' '+p.notas).toLowerCase().includes(q))&&(!c||p.categoria===c)&&(!o||p.origen===o));$('#items').innerHTML=arr.length?arr.map(p=>`<article class="card"><div class="item"><div class="thumb">${p.imagen?`<img src="${esc(p.imagen)}">`:'<span>Sin foto</span>'}</div><div class="iteminfo"><strong>${esc(p.nombre)}</strong><span class="pill">${esc(catName(p.categoria))}</span><span class="pill">${p.origen==='me_gusta'?'Me gusta':'Mi ropa'}</span><div class="small">${esc(p.color||'Color no indicado')}</div></div></div><div class="small" style="margin-top:9px">${esc(p.notas||'Sin notas')}</div><div class="actions"><button onclick="editItem(${p.id})">Editar</button><button onclick="toggleTry(${p.id})">${selected.has(p.id)?'Quitar del probador':'Añadir al probador'}</button></div></article>`).join(''):'<div class="empty">No hay prendas que coincidan con la búsqueda.</div>'}
 function modal(html){$('#modal').hidden=false;$('#modal').innerHTML=`<div style="position:fixed;inset:0;background:#17171488;z-index:10;display:grid;place-items:center;padding:14px"><div class="card" style="width:min(600px,100%);max-height:90vh;overflow:auto">${html}</div></div>`}
 function closeModal(){$('#modal').hidden=true;$('#modal').innerHTML=''}
