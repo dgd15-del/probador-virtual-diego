@@ -41,7 +41,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 </style>
 </head>
 <body>
-<header><div class="brand">Probador virtual <small>versión independiente · 0.6</small></div><div class="row" style="gap:8px"><button id="installApp" hidden style="padding:7px 11px;font-size:12px">＋ Instalar</button><div class="small" id="saveState">Datos locales</div></div></header>
+<header><div class="brand">Probador virtual <small>versión independiente · 0.7</small></div><div class="row" style="gap:8px"><button id="installApp" hidden style="padding:7px 11px;font-size:12px">＋ Instalar</button><div class="small" id="saveState">Datos locales</div></div></header>
 <nav>
 <button class="tab active" data-page="inicio">Inicio</button><button class="tab" data-page="coleccion">Colección</button><button class="tab" data-page="probador">Probador</button><button class="tab" data-page="outfits">Outfits</button><button class="tab" data-page="pruebas">Pruebas</button>
 </nav>
@@ -49,7 +49,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 <section class="page active" id="inicio">
 <h1>Tu estudio de imagen</h1><p class="sub">Una base independiente para organizar prendas, conjuntos y pruebas.</p>
 <div class="grid" id="stats"></div>
-<div class="card" style="margin-top:14px"><h2 style="margin-top:0">Modelo personal</h2><div id="baseModelPlaceholder" class="empty">Todavía no has añadido una fotografía de modelo.</div><img id="baseModel" class="model" alt="Modelo personal" hidden><p class="small">La fotografía del modelo todavía no está configurada en esta instalación.</p></div>
+<div class="card" style="margin-top:14px"><h2 style="margin-top:0">Modelo personal</h2><div id="baseModelPlaceholder" class="empty">Todavía no has añadido una fotografía de modelo.</div><img id="baseModel" class="model" alt="Modelo personal" hidden><p class="small">La fotografía del modelo se guarda únicamente en este dispositivo.</p></div>
+<div class="card" style="margin-top:14px"><h2 style="margin-top:0">Recuperar tus datos anteriores</h2><p class="small">Carga aquí el archivo JSON exportado desde tu probador original. Se recuperarán el modelo personal, las prendas, los outfits y el historial disponible. El archivo se procesa en este dispositivo y no se envía a GitHub.</p><input id="restoreFile" type="file" accept=".json,application/json" hidden><div class="actions"><button class="primary" id="restoreBtn" type="button">Importar copia JSON</button></div><p class="small" id="restoreStatus" aria-live="polite">La importación sustituirá los datos actuales de esta instalación.</p></div>
 <div class="notice" style="margin-top:14px"><b>Estado técnico:</b> la interfaz y la gestión de datos funcionan localmente. El motor de generación de imágenes todavía no está conectado. Esta aplicación aún no puede generar imágenes nuevas.</div>
 </section>
 <section class="page" id="coleccion">
@@ -80,7 +81,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 </section>
 <div id="modal" hidden></div>
 </main>
-<footer>Versión 0.6 · Almacenamiento local del navegador · Exporta copias de seguridad regularmente.</footer>
+<footer>Versión 0.7 · Almacenamiento local del navegador · Exporta copias de seguridad regularmente.</footer>
 <script>
 const INITIAL = {"artefacto":"Probador virtual","exportadoEl":null,"modeloBase":{"mimeType":"image/webp","dataBase64":""},"prendas":[],"outfits":[],"pruebas":[]};
 const $=s=>document.querySelector(s);
@@ -108,6 +109,70 @@ function renderOutfits(){$('#outfitList').innerHTML=db.outfits.length?db.outfits
 function useOutfit(id){let o=db.outfits.find(x=>x.id===id);selected=new Set(o.prendaIds||[]);$('#hair').value=o.cortePelo||'';$('#beard').value=o.barba||'';$('#tryNotes').value=o.notas||'';$('#tryTitle').value=o.nombre;page('probador')}
 $('#newOutfit').onclick=()=>{let opts=db.prendas.map(p=>`<label class="check"><input type="checkbox" name="pid" value="${p.id}">${esc(p.nombre)}</label>`).join('');modal(`<h2>Crear outfit</h2><form id="outfitForm"><label>Nombre *</label><input name="nombre" required><label>Prendas</label>${opts}<label>Corte de pelo</label><input name="hair"><label>Barba</label><input name="beard"><label>Notas</label><textarea name="notes"></textarea><div class="actions"><button type="button" onclick="closeModal()">Cancelar</button><button class="primary">Guardar outfit</button></div></form>`);$('#outfitForm').onsubmit=e=>{e.preventDefault();let f=e.target;db.outfits.unshift({id:Math.max(0,...db.outfits.map(x=>x.id))+1,nombre:f.nombre.value,prendaIds:[...f.querySelectorAll('[name=pid]:checked')].map(x=>+x.value),cortePelo:f.hair.value,barba:f.beard.value,notas:f.notes.value,creadoEl:new Date().toISOString()});persist();closeModal();renderOutfits();renderHome()}}
 function renderTests(){$('#testList').innerHTML=db.pruebas.length?db.pruebas.map(t=>`<article class="card"><strong>${esc(t.titulo)}</strong><p class="small">${new Date(t.creadaEl).toLocaleString('es-ES')} · ${esc(t.estado||'lista')}</p><div class="small">Pelo: ${esc(t.cortePelo||'—')} · Barba: ${esc(t.barba||'—')}</div><div class="small" style="margin-top:8px">${esc(t.resumenPrendas||'Sin prendas asociadas')}</div>${t.imagenResultado?'<p class="small">La exportación contiene un registro de imagen, pero no los bytes de la imagen.</p>':''}</article>`).join(''):'<div class="empty">Todavía no hay pruebas.</div>'}
+
+// Restauración local de una exportación anterior. Nunca se transmite el archivo.
+const restoreInput = document.getElementById('restoreFile');
+document.getElementById('restoreBtn')?.addEventListener('click', () => restoreInput.click());
+restoreInput?.addEventListener('change', async () => {
+  const file = restoreInput.files?.[0];
+  if (!file) return;
+  const status = document.getElementById('restoreStatus');
+  try {
+    if (file.size > 25 * 1024 * 1024) throw new Error('El archivo supera el límite de 25 MB.');
+    const imported = JSON.parse(await file.text());
+    if (!imported || typeof imported !== 'object' ||
+        !Array.isArray(imported.prendas) || !Array.isArray(imported.outfits) ||
+        !Array.isArray(imported.pruebas) || !imported.modeloBase ||
+        typeof imported.modeloBase !== 'object') {
+      throw new Error('El archivo no tiene el formato de exportación esperado.');
+    }
+    const modelData = String(imported.modeloBase.dataBase64 || '').trim();
+    if (modelData && !/^[A-Za-z0-9+/=\s]+$/.test(modelData)) {
+      throw new Error('La fotografía del modelo contiene datos no válidos.');
+    }
+    const clean = {
+      artefacto: imported.artefacto || 'Probador virtual',
+      exportadoEl: imported.exportadoEl || null,
+      modeloBase: {
+        mimeType: String(imported.modeloBase.mimeType || 'image/webp').split(',')[0],
+        dataBase64: modelData
+      },
+      prendas: imported.prendas,
+      outfits: imported.outfits,
+      // Las exportaciones antiguas pueden contener marcadores incompletos en las
+      // imágenes de resultado. Se conservan sus datos e historial, no esos marcadores.
+      pruebas: imported.pruebas.map(t => {
+        const copy = {...t};
+        const raw = String(copy.imagenResultado?.dataBase64 || '').trim();
+        if (!raw || !/^[A-Za-z0-9+/=\s]+$/.test(raw)) copy.imagenResultado = null;
+        return copy;
+      })
+    };
+    const summary = `${clean.prendas.length} prendas, ${clean.outfits.length} outfits y ${clean.pruebas.length} pruebas`;
+    if (!confirm(`Se van a importar ${summary} y sustituir los datos actuales de esta instalación. ¿Continuar?`)) {
+      restoreInput.value = '';
+      return;
+    }
+    const previous = localStorage.getItem('pv_diego_v03');
+    try {
+      localStorage.setItem('pv_diego_v03', JSON.stringify(clean));
+    } catch (storageError) {
+      if (previous !== null) localStorage.setItem('pv_diego_v03', previous);
+      throw new Error('El navegador no tiene espacio suficiente para guardar la importación.');
+    }
+    db = clean;
+    selected.clear();
+    renderAll();
+    status.textContent = `Importación completada: ${summary}. Los datos están guardados en este dispositivo.`;
+    alert(`Importación completada.\n${summary}.\n\nLa fotografía del modelo se ha recuperado si estaba incluida en el archivo.`);
+  } catch (error) {
+    status.textContent = `No se ha podido importar: ${error.message}`;
+    alert(`No se ha podido importar el archivo.\n${error.message}`);
+  } finally {
+    restoreInput.value = '';
+  }
+});
+
 function renderAll(){renderHome();renderItems();renderOutfits();renderTests()}
 renderAll();
 
