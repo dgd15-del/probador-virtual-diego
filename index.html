@@ -41,7 +41,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 </style>
 </head>
 <body>
-<header><div class="brand">Probador virtual <small>versión independiente · 0.4</small></div><div class="row" style="gap:8px"><button id="installApp" hidden style="padding:7px 11px;font-size:12px">＋ Instalar</button><div class="small" id="saveState">Datos locales</div></div></header>
+<header><div class="brand">Probador virtual <small>versión independiente · 0.5</small></div><div class="row" style="gap:8px"><button id="installApp" hidden style="padding:7px 11px;font-size:12px">＋ Instalar</button><div class="small" id="saveState">Datos locales</div></div></header>
 <nav>
 <button class="tab active" data-page="inicio">Inicio</button><button class="tab" data-page="coleccion">Colección</button><button class="tab" data-page="probador">Probador</button><button class="tab" data-page="outfits">Outfits</button><button class="tab" data-page="pruebas">Pruebas</button>
 </nav>
@@ -49,8 +49,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 <section class="page active" id="inicio">
 <h1>Tu estudio de imagen</h1><p class="sub">Una base independiente para organizar prendas, conjuntos y pruebas.</p>
 <div class="grid" id="stats"></div>
-<div class="card" style="margin-top:14px"><h2 style="margin-top:0">Modelo personal</h2><div id="baseModelPlaceholder" class="empty">Todavía no has añadido una fotografía de modelo.</div><img id="baseModel" class="model" alt="Modelo personal" hidden><p class="small">Imagen recuperada de la exportación original. Puedes cambiarla desde el apartado de configuración de datos.</p></div>
-<div class="notice" style="margin-top:14px"><b>Estado técnico:</b> la interfaz y la gestión de datos funcionan localmente. El motor de generación de imágenes todavía no está conectado: falta identificar el servicio que utiliza Muse.</div>
+<div class="card" style="margin-top:14px"><h2 style="margin-top:0">Modelo personal</h2><div id="baseModelPlaceholder" class="empty">Todavía no has añadido una fotografía de modelo.</div><img id="baseModel" class="model" alt="Modelo personal" hidden><p class="small">La fotografía del modelo todavía no está configurada en esta instalación.</p></div>
+<div class="notice" style="margin-top:14px"><b>Estado técnico:</b> la interfaz y la gestión de datos funcionan localmente. El motor de generación de imágenes todavía no está conectado. Esta aplicación aún no puede generar imágenes nuevas.</div>
 </section>
 <section class="page" id="coleccion">
 <div class="row between"><div><h1>Colección</h1><p class="sub">Tus prendas y las que quieres probar.</p></div><button class="primary" id="addBtn">＋ Añadir prenda</button></div>
