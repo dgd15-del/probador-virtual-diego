@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eeeae1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Probador virtual · versión independiente 0.1</title>
+<style>
+:root{--bg:#eeeae1;--panel:#fffdf8;--ink:#252522;--muted:#77766f;--blue:#287b9b;--blue2:#dcecf1;--line:#ded9cf;--red:#a9443c;--shadow:0 10px 28px #342d2012}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#eeeae1ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:14px max(16px,calc((100vw - 1100px)/2));display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:850;letter-spacing:-.03em}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+nav{display:flex;gap:6px;overflow:auto;padding:10px max(12px,calc((100vw - 1100px)/2));background:var(--bg);position:sticky;top:62px;z-index:4}
+button,.tab{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 15px;border-radius:999px;font:inherit;cursor:pointer;white-space:nowrap}
+button.primary,.tab.active{background:var(--blue);border-color:var(--blue);color:white;font-weight:700}
+button:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:1100px;margin:20px auto;padding:0 16px 48px}.page{display:none}.page.active{display:block}
+h1{font-size:clamp(25px,4vw,36px);line-height:1.1;margin:8px 0}.sub{color:var(--muted);margin:5px 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+.stat{font-size:30px;font-weight:850;letter-spacing:-.04em}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:13px;background:#faf7f0;padding:12px 13px;font:inherit;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #287b9b22}
+label{display:block;font-weight:650;font-size:13px;margin:12px 0 6px}
+.item{display:flex;gap:12px;align-items:center;min-width:0}.thumb{width:70px;height:82px;flex:none;border-radius:12px;background:#e8e4dc;display:grid;place-items:center;overflow:hidden;color:var(--muted)}
+.thumb img{width:100%;height:100%;object-fit:cover}.iteminfo{min-width:0;flex:1}.iteminfo strong{display:block;overflow-wrap:anywhere}
+.pill{display:inline-block;background:var(--blue2);color:#205c70;border-radius:99px;padding:3px 9px;font-size:11px;font-weight:700;margin:3px 3px 0 0}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.actions button{font-size:13px;padding:7px 11px}
+.model{width:100%;max-height:430px;object-fit:contain;background:#e3dfd6;border-radius:16px}
+.empty{padding:30px;text-align:center;border:1px dashed var(--line);border-radius:16px;color:var(--muted)}
+.notice{background:#fff5df;border:1px solid #e8d5a6;border-radius:14px;padding:13px;color:#6b5421;font-size:13px}
+.success{background:#e8f4ec;border:1px solid #c5e0cd;border-radius:14px;padding:12px;color:#285d39;font-size:13px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.span2{grid-column:1/-1}
+.check{display:flex;align-items:center;gap:8px;font-size:14px}.check input{width:auto}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
+@media(max-width:600px){main{margin-top:12px}.formgrid{grid-template-columns:1fr}.span2{grid-column:auto}.card{padding:14px}nav{top:59px}}
+</style>
+</head>
+<body>
+<header><div class="brand">Probador virtual <small>versión independiente · 0.1</small></div><div class="row" style="gap:8px"><button id="installApp" hidden style="padding:7px 11px;font-size:12px">＋ Instalar</button><div class="small" id="saveState">Datos locales</div></div></header>
+<nav>
+<button class="tab active" data-page="inicio">Inicio</button><button class="tab" data-page="coleccion">Colección</button><button class="tab" data-page="probador">Probador</button><button class="tab" data-page="outfits">Outfits</button><button class="tab" data-page="pruebas">Pruebas</button>
+</nav>
+<main>
+<section class="page active" id="inicio">
+<h1>Tu estudio de imagen</h1><p class="sub">Una base independiente para organizar prendas, conjuntos y pruebas.</p>
+<div class="grid" id="stats"></div>
+<div class="card" style="margin-top:14px"><h2 style="margin-top:0">Modelo personal</h2><img id="baseModel" class="model" alt="Modelo base"><p class="small">Imagen recuperada de la exportación original. Puedes cambiarla desde el apartado de configuración de datos.</p></div>
+<div class="notice" style="margin-top:14px"><b>Estado técnico:</b> la interfaz y la gestión de datos funcionan localmente. El motor de generación de imágenes todavía no está conectado: falta identificar el servicio que utiliza Muse.</div>
+</section>
+<section class="page" id="coleccion">
+<div class="row between"><div><h1>Colección</h1><p class="sub">Tus prendas y las que quieres probar.</p></div><button class="primary" id="addBtn">＋ Añadir prenda</button></div>
+<div class="row"><input id="search" placeholder="Buscar prendas…" style="flex:2;min-width:180px"><select id="filterCat" style="flex:1;min-width:140px"><option value="">Todas las categorías</option><option value="superior">Parte superior</option><option value="inferior">Parte inferior</option><option value="abrigo">Abrigo / chaqueta</option><option value="calzado">Calzado</option><option value="accesorio">Accesorio</option><option value="conjunto">Conjunto</option></select><select id="filterOrigin" style="flex:1;min-width:130px"><option value="">Todos los orígenes</option><option value="mi_ropa">Mi ropa</option><option value="me_gusta">Me gusta</option></select></div>
+<div id="items" class="grid" style="margin-top:14px"></div>
+</section>
+<section class="page" id="probador">
+<h1>Probador</h1><p class="sub">Prepara una combinación y conserva su configuración.</p>
+<div class="grid">
+<div class="card"><h2 style="margin-top:0">Modelo</h2><img id="tryModel" class="model" alt="Modelo base"></div>
+<div class="card"><h2 style="margin-top:0">Configuración</h2>
+<label>Nombre de la prueba</label><input id="tryTitle" placeholder="Ej. Look informal oscuro">
+<label>Corte de pelo</label><input id="hair" placeholder="Como ahora">
+<label>Barba</label><input id="beard" placeholder="Como ahora">
+<label>Detalles adicionales</label><textarea id="tryNotes" rows="3" placeholder="Instrucciones para la prueba…"></textarea>
+<label>Prendas seleccionadas</label><div id="tryItems"></div>
+<hr><button class="primary" id="saveTry">Guardar configuración como prueba</button>
+<p class="small">Esto guarda una ficha de configuración. No genera una imagen nueva.</p>
+</div></div>
+<div class="notice" style="margin-top:14px"><b>Generación pendiente de integración.</b> No he simulado una generación ni he sustituido el motor original por una imagen ficticia. Cuando identifiquemos el servicio/API o el flujo de Muse, se conectará aquí.</div>
+</section>
+<section class="page" id="outfits">
+<div class="row between"><div><h1>Outfits</h1><p class="sub">Conjuntos guardados y reutilizables.</p></div><button class="primary" id="newOutfit">＋ Crear outfit</button></div><div id="outfitList" class="grid"></div>
+</section>
+<section class="page" id="pruebas">
+<h1>Historial de pruebas</h1><p class="sub">Configuraciones importadas y nuevas pruebas guardadas.</p><div id="testList" class="grid"></div>
+</section>
+<div id="modal" hidden></div>
+</main>
+<footer>Versión 0.2 · Almacenamiento local del navegador · Exporta copias de seguridad regularmente.</footer>
+<script>
+const INITIAL = {"artefacto":"Probador virtual","exportadoEl":null,"modeloBase":{"mimeType":"image/webp","dataBase64":""},"prendas":[],"outfits":[],"pruebas":[]};
+const $=s=>document.querySelector(s);
+let db=load();
+let selected=new Set();
+function load(){try{const x=localStorage.getItem('pv_diego_v02');return x?JSON.parse(x):structuredClone(INITIAL)}catch(e){return structuredClone(INITIAL)}}
+function persist(){localStorage.setItem('pv_diego_v02',JSON.stringify(db));$('#saveState').textContent='Guardado local ✓'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dataUrl(o){if(!o?.dataBase64)return '';let b=o.dataBase64.trim();if(b.startsWith('data:'))return b;return `data:${(o.mimeType||'image/webp').split(',')[0]};base64,${b}`}
+function catName(c){return ({superior:'Parte superior',inferior:'Parte inferior',abrigo:'Abrigo / chaqueta',calzado:'Calzado',accesorio:'Accesorio',conjunto:'Conjunto'})[c]||c||'Sin categoría'}
+function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.page===name));if(name==='coleccion')renderItems();if(name==='probador')renderTryItems()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>page(b.dataset.page));
+function renderHome(){let img=dataUrl(db.modeloBase);$('#baseModel').src=img;$('#tryModel').src=img;$('#stats').innerHTML=[['Prendas',db.prendas.length],['Outfits',db.outfits.length],['Pruebas',db.pruebas.length],['Modelo base',img?'Disponible':'No disponible']].map(([a,b])=>`<div class="card"><div class="stat">${esc(b)}</div><div class="muted">${a}</div></div>`).join('')}
+function renderItems(){let q=$('#search').value.toLowerCase(),c=$('#filterCat').value,o=$('#filterOrigin').value;let arr=db.prendas.filter(p=>(!q||(p.nombre+' '+p.color+' '+p.notas).toLowerCase().includes(q))&&(!c||p.categoria===c)&&(!o||p.origen===o));$('#items').innerHTML=arr.length?arr.map(p=>`<article class="card"><div class="item"><div class="thumb">${p.imagen?`<img src="${esc(p.imagen)}">`:'<span>Sin foto</span>'}</div><div class="iteminfo"><strong>${esc(p.nombre)}</strong><span class="pill">${esc(catName(p.categoria))}</span><span class="pill">${p.origen==='me_gusta'?'Me gusta':'Mi ropa'}</span><div class="small">${esc(p.color||'Color no indicado')}</div></div></div><div class="small" style="margin-top:9px">${esc(p.notas||'Sin notas')}</div><div class="actions"><button onclick="editItem(${p.id})">Editar</button><button onclick="toggleTry(${p.id})">${selected.has(p.id)?'Quitar del probador':'Añadir al probador'}</button></div></article>`).join(''):'<div class="empty">No hay prendas que coincidan con la búsqueda.</div>'}
+function modal(html){$('#modal').hidden=false;$('#modal').innerHTML=`<div style="position:fixed;inset:0;background:#17171488;z-index:10;display:grid;place-items:center;padding:14px"><div class="card" style="width:min(600px,100%);max-height:90vh;overflow:auto">${html}</div></div>`}
+function closeModal(){$('#modal').hidden=true;$('#modal').innerHTML=''}
+function garmentForm(p={}){modal(`<div class="row between"><h2>${p.id?'Editar':'Añadir'} prenda</h2><button onclick="closeModal()">Cerrar</button></div><form id="garmentForm"><label>Nombre *</label><input name="nombre" required value="${esc(p.nombre||'')}" placeholder="Ej. Sudadera negra con capucha"><div class="formgrid"><div><label>Propiedad *</label><select name="origen"><option value="mi_ropa" ${p.origen!=='me_gusta'?'selected':''}>Mi ropa</option><option value="me_gusta" ${p.origen==='me_gusta'?'selected':''}>Me gusta (quiero probarla)</option></select></div><div><label>Tipo *</label><select name="categoria">${['superior','inferior','abrigo','calzado','accesorio','conjunto'].map(c=>`<option value="${c}" ${p.categoria===c?'selected':''}>${catName(c)}</option>`).join('')}</select></div></div><label>Fotografía</label><input type="file" name="foto" accept="image/*"><label>Color (opcional)</label><input name="color" value="${esc(p.color||'')}"><label>Notas (opcional)</label><textarea name="notas" rows="3">${esc(p.notas||'')}</textarea><div class="actions"><button type="button" onclick="closeModal()">Cancelar</button><button class="primary" type="submit">Guardar prenda</button></div></form>`);
+$('#garmentForm').onsubmit=async e=>{e.preventDefault();let f=e.target,photo=f.foto.files[0],image=p.imagen||null;if(photo)image=await new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(photo)});let item={id:p.id||Math.max(0,...db.prendas.map(x=>x.id))+1,nombre:f.nombre.value.trim(),origen:f.origen.value,categoria:f.categoria.value,color:f.color.value.trim(),notas:f.notas.value.trim(),imagen:image,creadaEl:p.creadaEl||new Date().toISOString()};if(p.id)db.prendas=db.prendas.map(x=>x.id===p.id?item:x);else db.prendas.unshift(item);persist();closeModal();renderItems();renderHome()}}
+function editItem(id){let p=db.prendas.find(x=>x.id===id);if(p)garmentForm(p)}
+function toggleTry(id){selected.has(id)?selected.delete(id):selected.add(id);renderItems();renderTryItems()}
+$('#addBtn').onclick=()=>garmentForm();$('#search').oninput=renderItems;$('#filterCat').onchange=renderItems;$('#filterOrigin').onchange=renderItems;
+function renderTryItems(){$('#tryItems').innerHTML=db.prendas.map(p=>`<label class="check"><input type="checkbox" ${selected.has(p.id)?'checked':''} onchange="this.checked?selected.add(${p.id}):selected.delete(${p.id})"> ${esc(p.nombre)}</label>`).join('')||'<span class="muted">No hay prendas.</span>'}
+$('#saveTry').onclick=()=>{let ids=[...selected],names=ids.map(id=>db.prendas.find(p=>p.id===id)?.nombre).filter(Boolean);let t={id:Math.max(0,...db.pruebas.map(x=>x.id))+1,titulo:$('#tryTitle').value.trim()||names.join(' + ')||'Nueva configuración',prendaIds:ids,resumenPrendas:names.join(' + '),cortePelo:$('#hair').value||'Como ahora',barba:$('#beard').value||'Como ahora',notas:$('#tryNotes').value,estado:'configuracion_guardada',favorita:false,error:null,creadaEl:new Date().toISOString()};db.pruebas.unshift(t);persist();renderTests();alert('Configuración guardada. La imagen no se ha generado porque falta conectar el motor de generación.');page('pruebas')}
+function renderOutfits(){$('#outfitList').innerHTML=db.outfits.length?db.outfits.map(o=>`<article class="card"><h3>${esc(o.nombre)}</h3><div class="small">${(o.prendaIds||[]).map(id=>db.prendas.find(p=>p.id===id)?.nombre).filter(Boolean).map(esc).join(' · ')}</div><p class="small">Pelo: ${esc(o.cortePelo||'—')} · Barba: ${esc(o.barba||'—')}</p><div class="actions"><button onclick="useOutfit(${o.id})">Cargar en probador</button></div></article>`).join(''):'<div class="empty">Todavía no hay outfits guardados.</div>'}
+function useOutfit(id){let o=db.outfits.find(x=>x.id===id);selected=new Set(o.prendaIds||[]);$('#hair').value=o.cortePelo||'';$('#beard').value=o.barba||'';$('#tryNotes').value=o.notas||'';$('#tryTitle').value=o.nombre;page('probador')}
+$('#newOutfit').onclick=()=>{let opts=db.prendas.map(p=>`<label class="check"><input type="checkbox" name="pid" value="${p.id}">${esc(p.nombre)}</label>`).join('');modal(`<h2>Crear outfit</h2><form id="outfitForm"><label>Nombre *</label><input name="nombre" required><label>Prendas</label>${opts}<label>Corte de pelo</label><input name="hair"><label>Barba</label><input name="beard"><label>Notas</label><textarea name="notes"></textarea><div class="actions"><button type="button" onclick="closeModal()">Cancelar</button><button class="primary">Guardar outfit</button></div></form>`);$('#outfitForm').onsubmit=e=>{e.preventDefault();let f=e.target;db.outfits.unshift({id:Math.max(0,...db.outfits.map(x=>x.id))+1,nombre:f.nombre.value,prendaIds:[...f.querySelectorAll('[name=pid]:checked')].map(x=>+x.value),cortePelo:f.hair.value,barba:f.beard.value,notas:f.notes.value,creadoEl:new Date().toISOString()});persist();closeModal();renderOutfits();renderHome()}}
+function renderTests(){$('#testList').innerHTML=db.pruebas.length?db.pruebas.map(t=>`<article class="card"><strong>${esc(t.titulo)}</strong><p class="small">${new Date(t.creadaEl).toLocaleString('es-ES')} · ${esc(t.estado||'lista')}</p><div class="small">Pelo: ${esc(t.cortePelo||'—')} · Barba: ${esc(t.barba||'—')}</div><div class="small" style="margin-top:8px">${esc(t.resumenPrendas||'Sin prendas asociadas')}</div>${t.imagenResultado?'<p class="small">La exportación contiene un registro de imagen, pero no los bytes de la imagen.</p>':''}</article>`).join(''):'<div class="empty">Todavía no hay pruebas.</div>'}
+function renderAll(){renderHome();renderItems();renderOutfits();renderTests()}
+renderAll();
+
+// Instalación PWA: el navegador decide cuándo ofrece la instalación.
+let installPrompt = null;
+const installButton = document.getElementById('installApp');
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  installPrompt = event;
+  installButton.hidden = false;
+});
+installButton?.addEventListener('click', async () => {
+  if (!installPrompt) {
+    alert('Para instalar: abre el menú del navegador y elige «Instalar aplicación» o «Añadir a pantalla de inicio».');
+    return;
+  }
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  installButton.hidden = true;
+});
+window.addEventListener('appinstalled', () => {
+  installButton.hidden = true;
+  $('#saveState').textContent = 'Aplicación instalada ✓';
+});
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {
+    $('#saveState').textContent = 'Modo web · sin caché offline';
+  }));
+}
+
+</script>
+</body></html>
